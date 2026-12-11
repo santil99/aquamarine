@@ -11,11 +11,15 @@ export function sumAmounts(amounts: string[]): string {
 
 /** Average rounded half-up to cents. Returns "0.00" for an empty list. */
 export function averageAmounts(amounts: string[]): string {
-  if (amounts.length === 0) return formatCents(0n);
+  return divideAmount(sumAmounts(amounts), amounts.length);
+}
 
-  const count = BigInt(amounts.length);
-  const totalCents = amounts.reduce((sum, amount) => sum + toCents(amount), 0n);
-  return formatCents((totalCents * 2n + count) / (count * 2n));
+/** Divides a total by a count, rounded half-up to cents. Returns "0.00" when count is 0. */
+export function divideAmount(total: string, count: number): string {
+  if (count === 0) return formatCents(0n);
+
+  const divisor = BigInt(count);
+  return formatCents((toCents(total) * 2n + divisor) / (divisor * 2n));
 }
 
 export function subtractAmounts(minuend: string, subtrahend: string): string {

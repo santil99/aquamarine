@@ -3,6 +3,7 @@ import type { DailySaleAmount } from "@/domain/business/dailySales";
 import {
   averageAmounts,
   compareAmounts,
+  divideAmount,
   subtractAmounts,
   sumAmounts,
 } from "@/domain/shared/amount";
@@ -11,7 +12,7 @@ export const TREND_MONTHS = 12;
 export const TREND_RANGES = [3, 6, 12] as const;
 export type TrendRange = (typeof TREND_RANGES)[number];
 
-export const TREND_METRICS = ["income", "expenses", "balance", "ticket"] as const;
+export const TREND_METRICS = ["income", "expenses", "balance", "dailyAverage", "ticket"] as const;
 export type TrendMetric = (typeof TREND_METRICS)[number];
 
 export interface MonthlyTotal {
@@ -20,7 +21,9 @@ export interface MonthlyTotal {
   total: string;
   count: number;
   /** Average of the daily totals, skipping days without records. */
-  averageDaily: string;
+  averageDailyIncome: string;
+  /** Total divided by the number of sales. */
+  averageTicket: string;
 }
 
 export interface TrendPoint {
@@ -50,11 +53,15 @@ export function buildMonthlyTotals(
       .map(([, dayAmounts]) => sumAmounts(dayAmounts))
       .filter((total) => compareAmounts(total, "0") > 0);
 
+    const total = sumAmounts(dailyEntries.flatMap(([, dayAmounts]) => dayAmounts));
+    const count = dailyEntries.reduce((sum, [, dayAmounts]) => sum + dayAmounts.length, 0);
+
     return {
       month,
-      total: sumAmounts(dailyEntries.flatMap(([, dayAmounts]) => dayAmounts)),
-      count: dailyEntries.reduce((count, [, dayAmounts]) => count + dayAmounts.length, 0),
-      averageDaily: averageAmounts(dailyTotals),
+      total,
+      count,
+      averageDailyIncome: averageAmounts(dailyTotals),
+      averageTicket: divideAmount(total, count),
     };
   });
 }
@@ -97,8 +104,10 @@ function selectValue(metric: TrendMetric, sale: MonthlyTotal, expense: MonthlyTo
       return expenseTotal;
     case "balance":
       return subtractAmounts(sale.total, expenseTotal);
+    case "dailyAverage":
+      return sale.averageDailyIncome;
     case "ticket":
-      return sale.averageDaily;
+      return sale.averageTicket;
   }
 }
 

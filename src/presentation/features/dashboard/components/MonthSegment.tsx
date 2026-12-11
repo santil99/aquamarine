@@ -72,12 +72,20 @@ export function MonthSegment({ loaders, monthStart }: MonthSegmentProps) {
               </Card>
             </div>
 
-            <Card className="flex flex-col gap-1 p-4">
-              <p className="text-sm text-default-500">{texts.averageTicket}</p>
-              <p className="text-lg font-semibold tabular-nums">
-                {formatArsAmount(averageDailySale, common.locale)}
-              </p>
-            </Card>
+            <div className="grid grid-cols-2 gap-3">
+              <Card className="flex flex-col gap-1 p-4">
+                <p className="text-sm text-default-500">{texts.dailyAverageIncome}</p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {formatArsAmount(averageDailySale, common.locale)}
+                </p>
+              </Card>
+              <Card className="flex flex-col gap-1 p-4">
+                <p className="text-sm text-default-500">{texts.averageTicket}</p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {formatArsAmount(monthSummary.averageTicket, common.locale)}
+                </p>
+              </Card>
+            </div>
 
             <CategorySection
               title={texts.salesByCategory}

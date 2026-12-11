@@ -10,6 +10,7 @@ const METRIC_COLORS: Record<TrendMetric, string> = {
   income: "#17c964",
   expenses: DANGER_COLOR,
   balance: "#6366f1",
+  dailyAverage: "#f5a524",
   ticket: "#0d9488",
 };
 const PARTIAL_MONTH_OPACITY = "66";
